@@ -4,12 +4,11 @@ export default function Loading() {
   return (
     <div className="pt-safe px-margin">
       <div className="h-11" />
-      <Skeleton className="h-9 w-24" />
-      <Skeleton className="mb-4 mt-4 h-9 w-full rounded-[10px]" />
-      <div className="space-y-4">
-        {[0, 1, 2].map((i) => (
-          <PostSkeleton key={i} />
-        ))}
+      <Skeleton className="mt-3 h-9 w-28" />
+      <Skeleton className="mt-6 h-[100px] w-full rounded-card" />
+      <Skeleton className="mt-3 h-12 w-full rounded-card" />
+      <div className="mt-8 space-y-4">
+        <PostSkeleton />
       </div>
     </div>
   );

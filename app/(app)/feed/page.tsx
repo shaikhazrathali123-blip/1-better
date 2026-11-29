@@ -8,17 +8,15 @@ import { getCommunityData } from "@/lib/community";
 import { FeedView } from "./FeedView";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Feed" };
+export const metadata: Metadata = { title: "Circle" };
 
-export default async function FeedPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+export default async function FeedPage() {
   const user = await requireUser();
   await connectDb();
-  const { tab } = await searchParams;
-  // The feed unlocks after today's first vote. The Together tab is always open.
+  // The feed unlocks after today's first vote. Your people are always visible.
   const [unlocked, community] = await Promise.all([
     Checkin.exists({ userId: new Types.ObjectId(user.id), date: todayIn(user.timezone) }),
     getCommunityData(user.id, user.timezone),
   ]);
-  const initialTab = tab === "following" || tab === "discover" ? tab : "together";
-  return <FeedView unlocked={!!unlocked} community={community} initialTab={initialTab} />;
+  return <FeedView unlocked={!!unlocked} community={community} />;
 }
