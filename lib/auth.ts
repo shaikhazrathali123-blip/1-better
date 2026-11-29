@@ -18,6 +18,9 @@ export interface CurrentUser {
   name: string;
   email: string;
   picture: string | null;
+  /** Google photo available to restore (differs from, or replaces, a custom one). */
+  googlePicture: string | null;
+  pictureCustom: boolean;
   bio: string;
   timezone: string;
   identity: string;
@@ -38,6 +41,8 @@ export function toCurrentUser(u: IUser): CurrentUser {
     name: u.name,
     email: u.email,
     picture: u.picture ?? null,
+    googlePicture: u.googlePicture ?? null,
+    pictureCustom: !!u.pictureCustom,
     bio: u.bio ?? "",
     timezone: u.timezone || "UTC",
     identity: u.identity ?? "",

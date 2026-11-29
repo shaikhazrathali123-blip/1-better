@@ -6,6 +6,10 @@ export interface IUser {
   email: string;
   name: string;
   picture: string | null;
+  /** Latest photo from Google, kept so "Use Google photo" can restore it. */
+  googlePicture: string | null;
+  /** True once the user uploads or removes a photo: sign-in then stops overwriting it. */
+  pictureCustom: boolean;
   bio: string;
   timezone: string;
   identity: string;
@@ -15,6 +19,12 @@ export interface IUser {
   theme: "system" | "dark" | "light";
   onboarded: boolean;
   isDemo: boolean;
+  /**
+   * Opt-in "people nearby". A coarse point (snapped to a ~2 km grid, never the
+   * exact position) and when it was last refreshed. null = feature off.
+   */
+  nearbyPoint: { type: "Point"; coordinates: [number, number] } | null;
+  nearbyAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -25,6 +35,8 @@ const schema = new Schema<IUser>(
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     name: { type: String, required: true, trim: true, maxlength: 60 },
     picture: { type: String, default: null },
+    googlePicture: { type: String, default: null },
+    pictureCustom: { type: Boolean, default: false },
     bio: { type: String, default: "", maxlength: 160 },
     timezone: { type: String, default: "UTC" },
     identity: { type: String, default: "", maxlength: 120 },
@@ -34,8 +46,16 @@ const schema = new Schema<IUser>(
     theme: { type: String, enum: ["system", "dark", "light"], default: "dark" },
     onboarded: { type: Boolean, default: false },
     isDemo: { type: Boolean, default: false },
+    nearbyPoint: {
+      type: new Schema({ type: { type: String, enum: ["Point"], required: true }, coordinates: { type: [Number], required: true } }, { _id: false }),
+      default: null,
+    },
+    nearbyAt: { type: Date, default: null },
   },
   { timestamps: true },
 );
+
+// 2dsphere indexes skip documents without the field, so only opted-in users are indexed.
+schema.index({ nearbyPoint: "2dsphere" });
 
 export const User = (models.User as Model<IUser>) || model<IUser>("User", schema);

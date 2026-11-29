@@ -141,3 +141,22 @@ export interface CheckinResult {
 }
 
 export type ActionError = { ok: false; error: string };
+
+export interface PersonView {
+  id: string;
+  name: string;
+  picture: string | null;
+  /** Why they're shown: "Follows you", "2 mutual friends", "Under 5 km away"... */
+  reason: string;
+  relation: "none" | "pending" | "following";
+  followsMe: boolean;
+}
+
+export interface FriendsData {
+  nearbyOn: boolean;
+  followBack: PersonView[];
+  suggested: PersonView[];
+  nearby: PersonView[];
+  /** Mutual follows. */
+  friends: PersonView[];
+}

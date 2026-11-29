@@ -10,7 +10,9 @@ export type SocialKind =
   | "embers" // a crew mate or partner is on embers
   | "partner_request"
   | "partner_accept"
-  | "partner_done"; // your partner did your shared habit
+  | "partner_done" // your partner did your shared habit
+  | "follow" // someone followed you
+  | "follow_request"; // someone asked to follow your private account
 
 /**
  * Activity inbox + push ledger. `key` de-duplicates one-per-day events

@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/auth";
 import { connectDb } from "@/lib/db";
 import { todayIn } from "@/lib/dates";
 import { Checkin } from "@/models/Checkin";
+import { Follow } from "@/models/Follow";
 import { getCommunityData } from "@/lib/community";
 import { FeedView } from "./FeedView";
 
@@ -14,9 +15,11 @@ export default async function FeedPage() {
   const user = await requireUser();
   await connectDb();
   // The feed unlocks after today's first vote. Your people are always visible.
-  const [unlocked, community] = await Promise.all([
-    Checkin.exists({ userId: new Types.ObjectId(user.id), date: todayIn(user.timezone) }),
+  const me = new Types.ObjectId(user.id);
+  const [unlocked, community, followingCount] = await Promise.all([
+    Checkin.exists({ userId: me, date: todayIn(user.timezone) }),
     getCommunityData(user.id, user.timezone),
+    Follow.countDocuments({ followerId: me, status: "accepted" }),
   ]);
-  return <FeedView unlocked={!!unlocked} community={community} />;
+  return <FeedView unlocked={!!unlocked} community={community} followingCount={followingCount} />;
 }

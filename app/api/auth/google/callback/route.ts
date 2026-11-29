@@ -112,12 +112,17 @@ export async function GET(request: NextRequest) {
     user = await User.findOneAndUpdate(
       { googleId: claims.sub },
       {
-        $set: { email: claims.email, picture: claims.picture },
-        // Name is only set on first sign-in so a user's edit in settings sticks.
-        $setOnInsert: { googleId: claims.sub, name: claims.name.slice(0, 60) },
+        $set: { email: claims.email, googlePicture: claims.picture },
+        // Name and photo are only set on first sign-in so the user's edits stick.
+        $setOnInsert: { googleId: claims.sub, name: claims.name.slice(0, 60), picture: claims.picture },
       },
       { upsert: true, new: true, setDefaultsOnInsert: true },
     ).lean<IUser>();
+    // Keep following the Google photo until the user picks their own.
+    if (user && !user.pictureCustom && user.picture !== claims.picture) {
+      await User.updateOne({ _id: user._id }, { $set: { picture: claims.picture } });
+      user.picture = claims.picture;
+    }
   } catch (err) {
     if ((err as { code?: number }).code === 11000) return fail("email_in_use");
     console.error("User upsert failed:", err);

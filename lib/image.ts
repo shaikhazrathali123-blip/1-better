@@ -18,9 +18,26 @@ export async function compressImage(file: File, max = 1080, quality = 0.8): Prom
   );
 }
 
+/** Centre-crop to a square and scale to `size` px. For profile photos. */
+export async function squareImage(file: File, size = 512, quality = 0.85): Promise<Blob> {
+  const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" }).catch(() => createImageBitmap(file));
+  const side = Math.min(bitmap.width, bitmap.height);
+  const out = Math.min(size, side);
+  const canvas = document.createElement("canvas");
+  canvas.width = out;
+  canvas.height = out;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Canvas unsupported");
+  ctx.drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, out, out);
+  bitmap.close?.();
+  return new Promise((resolve, reject) =>
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Couldn't read that photo"))), "image/jpeg", quality),
+  );
+}
+
 /** Signed direct upload to Cloudinary. Returns the secure URL. */
-export async function uploadToCloudinary(blob: Blob): Promise<string> {
-  const signRes = await fetch("/api/upload/sign", { method: "POST" });
+export async function uploadToCloudinary(blob: Blob, kind: "proof" | "avatar" = "proof"): Promise<string> {
+  const signRes = await fetch(`/api/upload/sign${kind === "avatar" ? "?kind=avatar" : ""}`, { method: "POST" });
   if (!signRes.ok) throw new Error("Uploads aren't configured yet.");
   const { cloudName, apiKey, timestamp, signature, folder } = (await signRes.json()) as Record<string, string>;
   const form = new FormData();

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Bell,
+  Camera,
   Clock,
   Download,
   Fingerprint,
@@ -26,6 +27,7 @@ import { Avatar } from "@/components/Avatar";
 import { HabitIcon } from "@/components/HabitIcon";
 import { EditHabitSheet, Field, inputCls } from "@/components/HabitSheets";
 import { InstallSheet } from "@/components/InstallSheet";
+import { EditProfileSheet } from "@/components/EditProfileSheet";
 import { TimeWheel } from "@/components/TimeWheel";
 import { applyTheme } from "@/components/AppProviders";
 import { deleteAccount, updateProfile, updateSettings } from "@/actions/profile";
@@ -91,15 +93,19 @@ export function YouView({
         {/* Portrait */}
         <section className="mb-8">
           <div className="flex items-end gap-5">
-            <div className="relative">
+            <button onClick={() => setSheet("profile")} className="relative active:scale-95" aria-label="Edit profile photo">
               <div aria-hidden className="absolute -inset-[5px] rounded-full bg-[conic-gradient(from_200deg,#E8B04B,#B7282E,#E2412B,#E8B04B)] opacity-80" />
               <div className="relative rounded-full bg-bg p-[3px]">
                 <Avatar name={user.name} picture={user.picture} size={84} />
               </div>
-            </div>
+              <span className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full bg-accent text-white ring-[3px] ring-bg">
+                <Camera className="h-3.5 w-3.5" strokeWidth={2.25} />
+              </span>
+            </button>
             <div className="min-w-0 flex-1 pb-1">
               <div className="eyebrow !text-[10px]">{levelName} · {archetype.replace(/^The /, "")}</div>
               <div className="display mt-1.5 truncate text-[30px] leading-none">{user.name}</div>
+              {user.bio && <p className="mt-2 line-clamp-2 text-footnote text-label2">{user.bio}</p>}
             </div>
           </div>
           {user.identity && (
@@ -277,7 +283,7 @@ export function YouView({
         </div>
       </div>
 
-      <ProfileSheet open={sheet === "profile"} onOpenChange={close} user={user} />
+      <EditProfileSheet open={sheet === "profile"} onOpenChange={close} user={user} />
       <IdentitySheet open={sheet === "identity"} onOpenChange={close} current={user.identity} />
       <Sheet open={sheet === "habits"} onOpenChange={close} title="Habits" description="Tap to edit or archive. Archived habits keep their history.">
         <div className="space-y-2">
@@ -308,39 +314,6 @@ export function YouView({
       <DeleteSheet open={sheet === "delete"} onOpenChange={close} pending={pending} />
       <EditHabitSheet habit={editing} onOpenChange={(o) => !o && setEditing(null)} />
     </>
-  );
-}
-
-function ProfileSheet({ open, onOpenChange, user }: { open: boolean; onOpenChange: (v: boolean) => void; user: CurrentUser }) {
-  const [name, setName] = useState(user.name);
-  const [bio, setBio] = useState(user.bio);
-  const [pending, start] = useTransition();
-  const toast = useToast();
-  const router = useRouter();
-  return (
-    <Sheet open={open} onOpenChange={onOpenChange} title="Edit profile">
-      <Field label="Name">
-        <input className={inputCls} value={name} maxLength={60} onChange={(e) => setName(e.target.value)} />
-      </Field>
-      <Field label="Bio" hint={`${bio.length}/160`}>
-        <textarea className={`${inputCls} h-24 resize-none py-3`} value={bio} maxLength={160} onChange={(e) => setBio(e.target.value)} />
-      </Field>
-      <PillButton
-        block
-        loading={pending}
-        disabled={!name.trim()}
-        onClick={() =>
-          start(async () => {
-            const r = await updateProfile({ name, bio });
-            if (!r.ok) return toast(r.error);
-            onOpenChange(false);
-            router.refresh();
-          })
-        }
-      >
-        Save
-      </PillButton>
-    </Sheet>
   );
 }
 

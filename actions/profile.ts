@@ -26,17 +26,50 @@ import { DailyProof } from "@/models/DailyProof";
 import { Wrapped } from "@/models/Wrapped";
 
 const ProfileInput = z.object({
-  name: z.string().trim().min(1).max(60).optional(),
-  bio: z.string().trim().max(160).optional(),
+  name: z.string().trim().min(1, "Add your name.").max(60, "Keep your name under 60 characters.").optional(),
+  bio: z.string().trim().max(160, "Keep your bio under 160 characters.").optional(),
   identity: z.string().trim().min(3).max(120).optional(),
+  /**
+   * "upload:<url>" for a new photo, "remove" for initials, "google" to go back
+   * to the Google photo. Omit to leave the photo alone.
+   */
+  photo: z.union([z.literal("remove"), z.literal("google"), z.string().startsWith("upload:").max(400)]).optional(),
 });
+
+/** Only accept photos this user uploaded to our own Cloudinary avatars folder. */
+function isOwnAvatarUrl(url: string, userId: string): boolean {
+  const cloud = process.env.CLOUDINARY_CLOUD_NAME;
+  if (!cloud) return false;
+  try {
+    const u = new URL(url);
+    return (
+      u.protocol === "https:" &&
+      u.hostname === "res.cloudinary.com" &&
+      u.pathname.startsWith(`/${cloud}/image/upload/`) &&
+      u.pathname.includes(`/avatars/${userId}/`)
+    );
+  } catch {
+    return false;
+  }
+}
 
 export async function updateProfile(input: z.input<typeof ProfileInput>) {
   const user = await actionUser();
   const parsed = ProfileInput.safeParse(input);
-  if (!parsed.success) return { ok: false as const, error: "Check your details." };
+  if (!parsed.success) return { ok: false as const, error: parsed.error.issues[0]?.message ?? "Check your details." };
   await connectDb();
-  await User.updateOne({ _id: new Types.ObjectId(user.id) }, { $set: parsed.data });
+  const { photo, ...fields } = parsed.data;
+  const patch: Record<string, unknown> = { ...fields };
+  if (photo === "remove") Object.assign(patch, { picture: null, pictureCustom: true });
+  else if (photo === "google") {
+    const me = await User.findById(user.id, { googlePicture: 1 }).lean<{ googlePicture?: string | null }>();
+    Object.assign(patch, { picture: me?.googlePicture ?? null, pictureCustom: false });
+  } else if (photo) {
+    const url = photo.slice("upload:".length);
+    if (!isOwnAvatarUrl(url, user.id)) return { ok: false as const, error: "That photo didn't upload. Try again." };
+    Object.assign(patch, { picture: url, pictureCustom: true });
+  }
+  await User.updateOne({ _id: new Types.ObjectId(user.id) }, { $set: patch });
   revalidatePath("/", "layout");
   return { ok: true as const };
 }
