@@ -98,7 +98,21 @@ npm run build && npm start   # production build with the PWA
 
 1. Import the repo into Vercel.
 2. Add every variable from `.env.example`, including a long random `CRON_SECRET`.
-3. `vercel.json` registers the crons. Vercel sends `Authorization: Bearer $CRON_SECRET` automatically:
+3. **MVP: cron jobs are disabled** (`FEATURES.CRON_JOBS = false` in `lib/features.ts`). The cron
+   routes return 404, reminder UI is hidden, and `vercel.json` registers no crons. To turn them back on,
+   flip the flag and add this to `vercel.json`:
+
+   ```json
+   "crons": [
+     { "path": "/api/cron/daily-proof", "schedule": "*/15 * * * *" },
+     { "path": "/api/cron/reminders", "schedule": "*/15 * * * *" },
+     { "path": "/api/cron/streaks", "schedule": "5 * * * *" },
+     { "path": "/api/cron/wrapped", "schedule": "10 * * * 0" },
+     { "path": "/api/cron/social-digest", "schedule": "0 * * * *" }
+   ]
+   ```
+
+   Vercel sends `Authorization: Bearer $CRON_SECRET` automatically:
 
 | Route | Schedule | Job |
 | --- | --- | --- |
@@ -106,6 +120,7 @@ npm run build && npm start   # production build with the PWA
 | `/api/cron/reminders` | every 15 min | Habit reminders, once per day, skipped if already done |
 | `/api/cron/streaks` | hourly | Never-miss-twice check when a user's local day ends |
 | `/api/cron/wrapped` | hourly on Sundays | Build Weekly Wrapped at 18:00 local time and push "Your week is ready ✨" |
+| `/api/cron/social-digest` | hourly | At 20:00 local, roll the day's cheers and replies into one push |
 
 Sub-daily cron schedules need a Vercel **Pro** plan. On Hobby, trigger these routes from an
 external scheduler with the same bearer token.

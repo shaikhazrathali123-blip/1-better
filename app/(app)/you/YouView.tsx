@@ -37,6 +37,7 @@ import { disablePush, enablePush, pushIsOn } from "@/lib/install";
 import type { CurrentUser } from "@/lib/auth";
 import type { HabitView } from "@/lib/types";
 import type { StreakSnapshot } from "@/lib/streaks";
+import { FEATURES } from "@/lib/features";
 
 type Person = { id: string; name: string; picture: string | null };
 type SheetName = null | "profile" | "identity" | "habits" | "reminders" | "timezone" | "install" | "delete";
@@ -157,7 +158,10 @@ export function YouView({
         <Group header="Ritual" index="01">
           <Row icon={Fingerprint} iconBg="#A88BC9" label="Identity" sublabel={user.identity} onClick={() => setSheet("identity")} />
           <Row icon={ListChecks} iconBg="#7FA650" label="Habits" value={String(habits.length)} onClick={() => setSheet("habits")} />
-          <Row icon={Clock} iconBg="#E8B04B" label="Reminders" value={String(habits.filter((h) => h.reminderTime).length)} onClick={() => setSheet("reminders")} />
+          {/* MVP: reminders need cron jobs (lib/features.ts) */}
+          {FEATURES.CRON_JOBS && (
+            <Row icon={Clock} iconBg="#E8B04B" label="Reminders" value={String(habits.filter((h) => h.reminderTime).length)} onClick={() => setSheet("reminders")} />
+          )}
           <Row icon={Globe} iconBg="#6F8CC0" label="Timezone" value={user.timezone} onClick={() => setSheet("timezone")} />
         </Group>
 

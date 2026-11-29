@@ -5,6 +5,7 @@ import { Bell, Download, Share, SquarePlus } from "lucide-react";
 import { Sheet } from "./ui/Sheet";
 import { PillButton } from "./ui/PillButton";
 import { canPromptInstall, enablePush, isIOS, isStandalone, onInstallAvailable, promptInstall } from "@/lib/install";
+import { FEATURES } from "@/lib/features";
 
 /** Install + notifications. Uses beforeinstallprompt; iOS gets the Share steps. */
 export function InstallContent({ onDone }: { onDone?: () => void }) {
@@ -32,7 +33,9 @@ export function InstallContent({ onDone }: { onDone?: () => void }) {
             : "Notifications aren't available here yet."
           : push === "error"
             ? "Couldn't turn on notifications. Try again from the installed app."
-            : "Habit reminders, Daily Proof and your Weekly Wrapped.";
+            : FEATURES.CRON_JOBS
+              ? "Habit reminders, Daily Proof and your Weekly Wrapped."
+              : "New followers and news from your crew.";
 
   return (
     <div className="space-y-4">

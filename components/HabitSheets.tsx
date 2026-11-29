@@ -13,6 +13,7 @@ import { archiveHabit, copyHabit, createHabit, updateHabit } from "@/actions/hab
 import { HABIT_ICONS, type HabitIconName, type Track } from "@/lib/presets";
 import { cn } from "@/lib/utils";
 import type { FeedPost, HabitView } from "@/lib/types";
+import { FEATURES } from "@/lib/features";
 
 export interface HabitDraft {
   title: string;
@@ -82,7 +83,8 @@ export function HabitForm({ draft, onChange, showReminder = true }: { draft: Hab
       <Field label="2-minute version" hint="On hard days, this still counts.">
         <input className={inputCls} value={draft.twoMinVersion} maxLength={80} placeholder="The tiniest version" onChange={(e) => set("twoMinVersion", e.target.value)} />
       </Field>
-      {showReminder && (
+      {/* MVP: reminders need cron jobs (lib/features.ts) */}
+      {showReminder && FEATURES.CRON_JOBS && (
         <Field label="Reminder">
           <div className="mb-3 flex items-center justify-between">
             <span className="text-body">{draft.reminderTime ? `Every day at ${draft.reminderTime}` : "Off"}</span>

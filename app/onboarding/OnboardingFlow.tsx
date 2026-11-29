@@ -20,6 +20,7 @@ import { IDENTITIES, archetypeFor } from "@/lib/identity";
 import { PRESETS, TRACKS, type Track } from "@/lib/presets";
 import { springLarge, listContainer, listItem } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+import { FEATURES } from "@/lib/features";
 
 type Step =
   | { kind: "welcome" }
@@ -53,7 +54,8 @@ export function OnboardingFlow({ name }: { name: string }) {
       { kind: "identity" },
       { kind: "habits" },
       ...chosen.map((_, index) => ({ kind: "stack" as const, index })),
-      { kind: "reminders" },
+      // MVP: reminders need cron jobs (lib/features.ts)
+      ...(FEATURES.CRON_JOBS ? [{ kind: "reminders" as const }] : []),
       { kind: "reveal" },
       { kind: "install" },
     ],
@@ -113,8 +115,11 @@ export function OnboardingFlow({ name }: { name: string }) {
     install: "Let's go",
   };
 
+  // The step right before "reveal" saves onboarding (reminders, or the last stack step when reminders are off).
+  const isSubmitStep = steps[stepIndex + 1]?.kind === "reveal";
+
   const onCta = () => {
-    if (step.kind === "reminders") return submit();
+    if (isSubmitStep) return submit();
     if (step.kind === "install")
       return start(async () => {
         const r = await finishOnboarding();
@@ -347,8 +352,8 @@ export function OnboardingFlow({ name }: { name: string }) {
           <div className="pointer-events-auto">
             <PillButton block loading={pending} disabled={!canNext} onClick={onCta}>
               <AnimatePresence mode="popLayout" initial={false}>
-                <motion.span key={cta[step.kind]} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={springLarge}>
-                  {cta[step.kind]}
+                <motion.span key={isSubmitStep ? "submit" : cta[step.kind]} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={springLarge}>
+                  {isSubmitStep ? "Reveal my card" : cta[step.kind]}
                 </motion.span>
               </AnimatePresence>
             </PillButton>
