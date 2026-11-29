@@ -131,7 +131,7 @@ export function CreateCrewSheet({ open, onOpenChange }: { open: boolean; onOpenC
       description="3 to 8 people who show up for each other. You share one streak: it only grows on days everyone votes."
     >
       <div className="mb-1.5 text-footnote font-bold uppercase text-label2">Crew name</div>
-      <input value={name} maxLength={40} onChange={(e) => setName(e.target.value)} placeholder="Morning people" className={inputCls} autoFocus />
+      <input value={name} maxLength={40} onChange={(e) => setName(e.target.value)} placeholder="Morning people" className={inputCls} enterKeyHint="done" />
       <ul className="mt-6 space-y-2 text-subhead text-label2">
         <li>· Everyone sees who voted today. Nobody sees what you posted unless you share it.</li>
         <li>· One short day is forgiven. Two in a row resets the crew streak.</li>
