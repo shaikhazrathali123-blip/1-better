@@ -1,0 +1,197 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ------------------------------------------------------------------
+   37x - Japanese editorial palette.
+   Sumi (ink) is the default and the hero; Washi (paper) is light.
+   Shu vermilion = action/energy. Kin gold = achievement.
+   Sakura/Ume = Glow (beauty, renewal). Matcha/Aotake = Vital (health, calm growth).
+   data-theme on <html>: "dark" | "light" | "system"
+------------------------------------------------------------------- */
+:root,
+[data-theme="dark"] {
+  --bg: 14 13 12;
+  --surface: 24 22 20;
+  --surface2: 34 31 28;
+  --label: 244 239 230;
+  --label2: rgba(244, 239, 230, 0.58);
+  --label3: rgba(244, 239, 230, 0.28);
+  --separator: rgba(244, 239, 230, 0.09);
+  --fill: rgba(244, 239, 230, 0.07);
+  --material: rgba(18, 17, 15, 0.74);
+  --hairline: rgba(244, 239, 230, 0.12);
+  --accent: 226 65 43;
+  --gold: 232 176 75;
+  --wash: radial-gradient(120% 60% at 100% 0%, rgba(226, 65, 43, 0.08), transparent 60%),
+    radial-gradient(90% 50% at 0% 100%, rgba(46, 74, 125, 0.1), transparent 60%);
+  --card-highlight: inset 0 0 0 0.5px rgba(244, 239, 230, 0.1);
+  --card-shadow: none;
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg: 244 239 230;
+  --surface: 251 248 242;
+  --surface2: 236 229 217;
+  --label: 26 23 20;
+  --label2: rgba(26, 23, 20, 0.6);
+  --label3: rgba(26, 23, 20, 0.3);
+  --separator: rgba(26, 23, 20, 0.1);
+  --fill: rgba(26, 23, 20, 0.06);
+  --material: rgba(248, 244, 237, 0.78);
+  --hairline: rgba(26, 23, 20, 0.12);
+  --accent: 196 52 34;
+  --gold: 176 126 40;
+  --wash: radial-gradient(120% 60% at 100% 0%, rgba(226, 65, 43, 0.06), transparent 60%),
+    radial-gradient(90% 50% at 0% 100%, rgba(127, 166, 80, 0.09), transparent 60%);
+  --card-highlight: inset 0 0 0 0.5px rgba(26, 23, 20, 0.1);
+  --card-shadow: 0 1px 2px rgba(26, 23, 20, 0.04), 0 12px 32px -12px rgba(26, 23, 20, 0.12);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: light) {
+  [data-theme="system"] {
+    --bg: 244 239 230;
+    --surface: 251 248 242;
+    --surface2: 236 229 217;
+    --label: 26 23 20;
+    --label2: rgba(26, 23, 20, 0.6);
+    --label3: rgba(26, 23, 20, 0.3);
+    --separator: rgba(26, 23, 20, 0.1);
+    --fill: rgba(26, 23, 20, 0.06);
+    --material: rgba(248, 244, 237, 0.78);
+    --hairline: rgba(26, 23, 20, 0.12);
+    --accent: 196 52 34;
+    --gold: 176 126 40;
+    --wash: radial-gradient(120% 60% at 100% 0%, rgba(226, 65, 43, 0.06), transparent 60%),
+      radial-gradient(90% 50% at 0% 100%, rgba(127, 166, 80, 0.09), transparent 60%);
+    --card-highlight: inset 0 0 0 0.5px rgba(26, 23, 20, 0.1);
+    --card-shadow: 0 1px 2px rgba(26, 23, 20, 0.04), 0 12px 32px -12px rgba(26, 23, 20, 0.12);
+    color-scheme: light;
+  }
+}
+
+@layer base {
+  html {
+    background: rgb(var(--bg));
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-bg text-label font-sans text-body antialiased;
+    background-image: var(--wash);
+    background-attachment: fixed;
+    min-height: 100dvh;
+    overscroll-behavior-y: none;
+    font-feature-settings: "ss01", "cv11";
+  }
+  ::selection {
+    background: rgba(226, 65, 43, 0.3);
+  }
+  button {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  :focus-visible {
+    outline: 2px solid rgb(var(--accent));
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Frosted glass material: nav bars, tab bar, sheets, overlays */
+  .material {
+    background: var(--material);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+  }
+  .hairline {
+    box-shadow: 0 0 0 0.5px var(--hairline);
+  }
+  .hairline-b {
+    box-shadow: inset 0 -0.5px 0 var(--hairline);
+  }
+  .card {
+    @apply rounded-card bg-surface;
+    box-shadow: var(--card-highlight), var(--card-shadow);
+  }
+  .screen {
+    @apply mx-auto w-full max-w-app px-margin;
+  }
+  .eyebrow {
+    @apply text-[11px] font-bold uppercase tracking-[0.26em] text-label2;
+  }
+  /* Editorial display serif (Mincho). Kanji fall back to the system Mincho. */
+  .display {
+    font-family: var(--font-display), "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", serif;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  .jp {
+    font-family: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", var(--font-display), serif;
+  }
+  /* Vertical Japanese label in the margin (tategaki) */
+  .tategaki {
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+    letter-spacing: 0.35em;
+  }
+  /* Section kicker: 01 - YOUR VOTES, followed by a hairline rule */
+  .kicker {
+    @apply flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.26em] text-label2;
+  }
+  .kicker::after {
+    content: "";
+    @apply h-px flex-1 bg-separator;
+  }
+  .text-grad-kin {
+    background-image: linear-gradient(100deg, #f3d9a0, #e8b04b 45%, #b97c2a);
+    @apply bg-clip-text text-transparent;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .text-grad-glow {
+    @apply bg-grad-glow bg-clip-text text-transparent;
+  }
+  .text-grad-vital {
+    @apply bg-grad-vital bg-clip-text text-transparent;
+  }
+  .text-grad-brand {
+    @apply bg-grad-brand bg-clip-text text-transparent;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+}
+
+/* Safe areas */
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.pb-tabbar {
+  padding-bottom: calc(112px + env(safe-area-inset-bottom));
+}
+
+/* vaul: background scale behind sheets */
+[vaul-drawer-wrapper] {
+  min-height: 100dvh;
+  background-color: rgb(var(--bg));
+  background-image: var(--wash);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
